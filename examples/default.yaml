@@ -1,0 +1,27 @@
+topology: slotted_patch
+material: FR4
+geometry:
+  width_substrate_mm: 56
+  substrate_length_mm: 58
+  substrate_height_mm: 1.6
+  patch_width_mm: 38
+  patch_length_mm: 29
+  patch_height_mm: 0.035
+  width_imp_line_mm: 3
+  length_imp_line_mm: 12
+  width_slot_mm: 1
+  length_slot_mm: 8
+simulation:
+  frequency_ghz: [1.5, 3.5]
+  frequency_points: 401
+  max_timesteps: 150000
+  end_criteria: 0.00001
+  threads: 4
+  edge_cell_mm: 0.20
+  max_cells: 20000000
+postprocess:
+  circuit_csv: true
+  far_field: true
+  far_field_step_deg: 5
+surrogate:
+  demo: true

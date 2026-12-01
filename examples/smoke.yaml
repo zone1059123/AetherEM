@@ -1,0 +1,28 @@
+# Small full-wave case for exercising exports quickly. This geometry is
+# deliberately separate from the 2.45 GHz research example.
+topology: slotted_patch
+material: {epsilon_r: 2.2, loss_tangent: 0.002}
+geometry:
+  width_substrate_mm: 14
+  substrate_length_mm: 14
+  substrate_height_mm: 0.9
+  patch_width_mm: 9
+  patch_length_mm: 7
+  patch_height_mm: 0.035
+  width_imp_line_mm: 1.6
+  length_imp_line_mm: 3.5
+  width_slot_mm: 0.9
+  length_slot_mm: 1.5
+simulation:
+  frequency_ghz: [10, 25]
+  frequency_points: 151
+  threads: 2
+  edge_cell_mm: 0.25
+postprocess:
+  far_field: true
+  far_field_step_deg: 10
+  fields:
+    frequency: true
+    frequency_ghz: [14]
+surrogate:
+  demo: true

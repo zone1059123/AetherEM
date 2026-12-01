@@ -1,0 +1,10 @@
+{
+  "case_id": "inset-patch-example",
+  "geometry": {
+    "width_substrate_mm": 56, "substrate_length_mm": 58,
+    "substrate_height_mm": 1.6, "patch_width_mm": 38,
+    "patch_length_mm": 29, "patch_height_mm": 0.035,
+    "width_imp_line_mm": 3, "length_imp_line_mm": 12,
+    "width_slot_mm": 1, "length_slot_mm": 8
+  }
+}

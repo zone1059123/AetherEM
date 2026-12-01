@@ -1,0 +1,28 @@
+"""Command-line entry point for one or many full-wave verifications."""
+
+import argparse
+from pathlib import Path
+
+from .runner import BatchVerificationRunner, load_config, read_cases
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, default=Path("examples/default.yaml"))
+    parser.add_argument("--cases", type=Path, help="optimization JSON report or verification CSV")
+    parser.add_argument("--registry", type=Path, help="model_registry.json")
+    parser.add_argument("--trust-models", action="store_true",
+                        help="allow deserialization of locally trusted model files")
+    parser.add_argument("--output", type=Path, required=True, help="new or empty run directory")
+    parser.add_argument("--setup-only", action="store_true", help="exercise native solver initialization")
+    args = parser.parse_args()
+    try:
+        runner = BatchVerificationRunner(load_config(args.config), args.registry, args.trust_models)
+        results = runner.run(read_cases(args.cases), args.output, args.setup_only)
+    except (KeyError, OSError, ValueError) as error:
+        parser.exit(2, f"error: {error}\n")
+    return int(any(result["status"] in {"failed", "timestep_limit"} for result in results))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

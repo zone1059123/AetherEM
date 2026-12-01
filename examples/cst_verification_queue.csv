@@ -1,0 +1,3 @@
+case_id,width_substrate_mm,substrate_length_mm,substrate_height_mm,patch_width_mm,patch_length_mm,patch_height_mm,width_imp_line_mm,length_imp_line_mm,width_slot_mm,length_slot_mm
+patch-29mm,56,58,1.6,38,29,0.035,3,12,1,8
+patch-30mm,56,58,1.6,38,30,0.035,3,12,1,8

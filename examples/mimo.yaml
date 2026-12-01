@@ -1,0 +1,27 @@
+topology: multiband_mimo
+material: RO4003C
+geometry:
+  width_substrate_mm: 74
+  substrate_length_mm: 44
+  substrate_height_mm: 1.6
+  patch_height_mm: 0.035
+  polygons_mm:
+    - [[-32, -14], [-14, -14], [-14, 16], [-32, 16]]
+    - [[-14, -5], [-6, -5], [-6, -2], [-14, -2]]
+    - [[14, -14], [32, -14], [32, 16], [14, 16]]
+    - [[6, -5], [14, -5], [14, -2], [6, -2]]
+  ports:
+    - {x: -22, y: -12, width: 2, impedance: 50}
+    - {x: 22, y: -12, width: 2, impedance: 50}
+simulation:
+  frequency_ghz: [2, 7]
+  frequency_points: 501
+  max_timesteps: 150000
+  end_criteria: 0.00001
+  threads: 4
+  edge_cell_mm: 0.25
+  max_cells: 20000000
+postprocess:
+  far_field: true
+  far_field_step_deg: 5
+  resonance_bands_ghz: [[2.3, 2.65], [5.0, 5.8], [5.925, 6.9]]

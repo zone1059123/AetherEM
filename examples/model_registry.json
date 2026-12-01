@@ -1,0 +1,18 @@
+{
+  "models": [
+    {
+      "name": "MLP_smooth",
+      "path": "MLP_smooth.pkl",
+      "backend": "joblib",
+      "mode": "pointwise",
+      "features": [
+        "width_substrate_mm", "substrate_length_mm", "substrate_height_mm",
+        "patch_width_mm", "patch_length_mm", "patch_height_mm", "width_imp_line_mm",
+        "length_imp_line_mm", "width_slot_mm", "length_slot_mm"
+      ],
+      "input_frequency_unit": "GHz",
+      "frequency_feature_index": 10,
+      "output_unit": "db"
+    }
+  ]
+}
