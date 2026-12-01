@@ -2,6 +2,8 @@
 
 AetherEM 以 openEMS 的 EC-FDTD 求解器複核印刷天線幾何，輸出複數 S 矩陣、50 Ω 參考下的反射與阻抗、NF2FF 遠場和代理模型誤差。輸入支援 YAML、JSON 及批次 CSV。每個案例使用獨立目錄保存求解器輸入和輸出。
 
+**直接在 GitHub 執行**　開啟工作流程，點選 **Run workflow**，選擇 `smoke` 後執行。完成後可在該次執行頁面下載 **AetherEM-results**。[開啟 GitHub 模擬](https://github.com/zone1059123/AetherEM/actions/workflows/simulate.yml)
+
 第一次操作可從小型案例開始，再匯入自己的天線尺寸、批次 CSV 或代理模型。[中文使用說明](docs/使用說明.md)
 
 ## 安裝

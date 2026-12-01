@@ -1,0 +1,75 @@
+name: AetherEM 天線模擬
+
+on:
+  workflow_dispatch:
+    inputs:
+      preset:
+        description: '模擬案例（首次使用請選 smoke）'
+        type: choice
+        options:
+          - smoke
+          - default
+          - mimo
+        default: smoke
+        required: true
+      cases_json:
+        description: '選填：貼上最佳化報告 JSON，留白使用範例尺寸'
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: 檢查輸入資料
+        env:
+          CASES_JSON: ${{ inputs.cases_json }}
+        run: |
+          if [[ -n "$CASES_JSON" ]]; then
+            printf '%s' "$CASES_JSON" > "$RUNNER_TEMP/cases.json"
+            python3 -m json.tool "$RUNNER_TEMP/cases.json" > /dev/null
+          fi
+
+      - name: 安裝 openEMS 及 Python 綁定
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends \
+            build-essential cmake pkg-config python3-dev python3-venv \
+            libhdf5-dev libtinyxml-dev libboost-all-dev libcgal-dev libvtk9-dev
+          git clone --depth 1 --branch v0.37.0 --recurse-submodules --shallow-submodules \
+            https://github.com/thliebig/openEMS-Project.git "$RUNNER_TEMP/openEMS-Project"
+          cd "$RUNNER_TEMP/openEMS-Project"
+          test "$(git rev-parse HEAD)" = 974294ba7d812ef5a46a4760593057aee7ce6866
+          ./update_openEMS.sh "$RUNNER_TEMP/openEMS" --disable-GUI --python --njobs=2
+          "$RUNNER_TEMP/openEMS/venv/bin/python" -m pip install -r "$GITHUB_WORKSPACE/requirements.txt"
+
+      - name: 執行全波模擬
+        env:
+          PRESET: ${{ inputs.preset }}
+        run: |
+          case "$PRESET" in
+            smoke|default|mimo) ;;
+            *) exit 2 ;;
+          esac
+          args=(--config "examples/$PRESET.yaml" --output runs/result)
+          if [[ -f "$RUNNER_TEMP/cases.json" ]]; then
+            args+=(--cases "$RUNNER_TEMP/cases.json")
+          fi
+          export LD_LIBRARY_PATH="$RUNNER_TEMP/openEMS/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+          "$RUNNER_TEMP/openEMS/venv/bin/python" -m aetherem "${args[@]}"
+
+      - name: 提供結果下載
+        if: ${{ !cancelled() && hashFiles('runs/result/em_validation_summary.csv') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: AetherEM-results
+          path: runs/result/
+          retention-days: 7
