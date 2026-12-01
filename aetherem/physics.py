@@ -126,7 +126,10 @@ class RigorousPhysicsEngine:
                 and np.isfinite(self.material.loss_tangent) and self.material.loss_tangent >= 0):
             raise ValueError("material requires epsilon_r >= 1 and nonnegative loss_tangent")
         self.kappa = self.material.conductivity(self.center)
-        self.topology = create_topology(config["topology"], config["geometry"],
+        geometry = config["geometry"]
+        if config.get("allow_patch_overhang") is True and config["topology"] == "slotted_patch":
+            geometry = {**geometry, "allow_patch_overhang": True}
+        self.topology = create_topology(config["topology"], geometry,
                                         self.kappa, self.material.epsilon_r)
         self.steps = int(self.settings.get("max_timesteps", 150000))
         self.end_criteria = float(self.settings.get("end_criteria", 1e-5))
@@ -147,7 +150,8 @@ class RigorousPhysicsEngine:
         edge = min(spacing, guided_mm / 40)
         margin = c * 1e3 / (4 * self.frequencies[0])
         axes = [
-            _axis_mesh([lo[i], hi[i], *critical], lo[i] - margin, hi[i] + margin,
+            _axis_mesh([lo[i], hi[i], *critical], min([lo[i], *critical]) - margin,
+                       max([hi[i], *critical]) + margin,
                        c * 1e3 / (high * 12), guided_mm / 15, edge, (lo[i], hi[i]), slab=(i == 2))
             for i, critical in enumerate(self.topology.get_critical_edges())
         ]
@@ -164,6 +168,9 @@ class RigorousPhysicsEngine:
         frequencies = np.atleast_1d(settings.get("frequency_ghz", self.center / 1e9)) * 1e9
         if not np.all((frequencies >= self.frequencies[0]) & (frequencies <= self.frequencies[-1])):
             raise ValueError("field monitor frequencies must be within the excitation band")
+        edges = self.topology.get_critical_edges()
+        plane_lo = [min([lo[i], *edges[i]]) for i in (0, 1)]
+        plane_hi = [max([hi[i], *edges[i]]) for i in (0, 1)]
         for name, frequency_domain in (("time", False), ("frequency", True)):
             if not settings.get(name, frequency_domain):
                 continue
@@ -172,14 +179,14 @@ class RigorousPhysicsEngine:
             # Electric fields throughout the substrate and on the top plane.
             csx.AddDump(f"E_substrate_{name}", dump_type=offset, dump_mode=1, file_type=1, **kwargs).AddBox(lo, hi)
             csx.AddDump(f"E_patch_{name}", dump_type=offset, dump_mode=1, file_type=1, **kwargs).AddBox(
-                [*lo[:2], hi[2]], hi)
+                [*plane_lo, hi[2]], [*plane_hi, hi[2]])
             # Store H above and below the sheet in one HDF5 volume. Compute
             # its tangential jump after the run in A/m.
             z = axes[2]
             index = int(np.argmin(abs(z - hi[2])))
             csx.AddDump(f"H_sheet_{name}", dump_type=offset + 1, dump_mode=1,
                         file_type=1, **kwargs).AddBox(
-                [*lo[:2], z[index - 1]], [*hi[:2], z[index + 1]])
+                [*plane_lo, z[index - 1]], [*plane_hi, z[index + 1]])
 
     def _simulate(self, path, axes, active, setup_only, far_frequencies=None):
         from CSXCAD import ContinuousStructure

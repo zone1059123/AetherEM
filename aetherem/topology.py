@@ -58,14 +58,15 @@ class BaseAntennaTopology(ABC):
 class PlanarTopology(BaseAntennaTopology):
     """Shared substrate and single-layer printed copper implementation."""
 
-    def validate_layout(self):
+    def validate_layout(self, patch_overhang_mm=0.0):
         dimensions = (self.width, self.length, self.height, self.thickness)
         if not np.all(np.isfinite(dimensions)) or min(dimensions) <= 0:
             raise ValueError("board dimensions and copper thickness must be positive")
         half = np.array([self.width, self.length]) / 2
+        copper_limit = half + [patch_overhang_mm, 0]
         for polygon in self.polygons:
             if (polygon.ndim != 2 or polygon.shape[1] != 2 or len(polygon) < 3
-                    or not np.all(np.isfinite(polygon)) or np.any(abs(polygon) > half + 1e-9)):
+                    or not np.all(np.isfinite(polygon)) or np.any(abs(polygon) > copper_limit + 1e-9)):
                 raise ValueError("each polygon needs >=3 finite XY vertices on the board")
             x, y = polygon.T
             if abs(x @ np.roll(y, 1) - y @ np.roll(x, 1)) < 1e-9:
@@ -126,8 +127,20 @@ class SlottedPatchTopology(PlanarTopology):
         feed_start = inset_end - feed_length
         half_feed = feed_width / 2
         slot_outer = half_feed + slot_width
-        if not (feed_start < patch_start < inset_end < length / 2 and slot_outer < width / 2):
-            raise ValueError("feed must reach through both slots and start below the patch")
+        # A short feed may terminate inside the inset. Its far end still
+        # joins the patch at inset_end, and the vertical port sits at feed_start.
+        if slot_length >= length:
+            raise ValueError(f"length_slot_mm={slot_length:g} must be below patch_length_mm={length:g}")
+        if 2 * slot_outer >= width:
+            raise ValueError(f"feed plus both slots span {2 * slot_outer:g} mm, "
+                             f"requiring patch_width_mm above {2 * slot_outer:g} (got {width:g})")
+        overhang = max(0.0, (width - self.width) / 2)
+        if overhang > 1e-9 and config.get("allow_patch_overhang") is not True:
+            raise ValueError(f"patch_width_mm={width:g} exceeds width_substrate_mm={self.width:g}; "
+                             f"centered copper extends {(width - self.width) / 2:g} mm beyond each side")
+        if length > self.length + 1e-9 or feed_start < -self.length / 2:
+            raise ValueError(f"patch and feed span y=[{min(feed_start, patch_start):g}, {length / 2:g}] mm, "
+                             f"board spans [{-self.length / 2:g}, {self.length / 2:g}] mm")
 
         # Counterclockwise union of the feed and the inset patch. A single
         # polygon avoids coincident primitive overlaps and internal seams.
@@ -140,7 +153,7 @@ class SlottedPatchTopology(PlanarTopology):
             [-slot_outer, inset_end], [-half_feed, inset_end],
         ])]
         self.ports = [Port(0, feed_start, feed_width, float(config.get("impedance_ohm", 50)))]
-        self.validate_layout()
+        self.validate_layout(patch_overhang_mm=overhang)
 
 
 class MultiBandMIMOAntennaTopology(PlanarTopology):

@@ -12,6 +12,10 @@ on:
           - mimo
         default: smoke
         required: true
+      allow_patch_overhang:
+        description: '依原尺寸模擬置中貼片兩側懸出基板的銅箔'
+        type: boolean
+        default: false
       cases_json:
         description: '選填：貼上最佳化報告 JSON，留白使用範例尺寸'
         type: string
@@ -53,6 +57,7 @@ jobs:
 
       - name: 執行全波模擬
         env:
+          ALLOW_OVERHANG: ${{ inputs.allow_patch_overhang }}
           PRESET: ${{ inputs.preset }}
         run: |
           case "$PRESET" in
@@ -60,6 +65,9 @@ jobs:
             *) exit 2 ;;
           esac
           args=(--config "examples/$PRESET.yaml" --output runs/result)
+          if [[ "$ALLOW_OVERHANG" == true ]]; then
+            args+=(--allow-patch-overhang)
+          fi
           if [[ -f "$RUNNER_TEMP/cases.json" ]]; then
             args+=(--cases "$RUNNER_TEMP/cases.json")
           fi

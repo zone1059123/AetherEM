@@ -9,6 +9,8 @@ from .runner import BatchVerificationRunner, load_config, read_cases
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", type=Path, default=Path("examples/default.yaml"))
+    parser.add_argument("--allow-patch-overhang", action="store_true",
+                        help="model centered patch copper extending beyond the substrate sides")
     parser.add_argument("--cases", type=Path, help="optimization JSON report or verification CSV")
     parser.add_argument("--registry", type=Path, help="model_registry.json")
     parser.add_argument("--trust-models", action="store_true",
@@ -17,7 +19,10 @@ def main():
     parser.add_argument("--setup-only", action="store_true", help="exercise native solver initialization")
     args = parser.parse_args()
     try:
-        runner = BatchVerificationRunner(load_config(args.config), args.registry, args.trust_models)
+        config = load_config(args.config)
+        if args.allow_patch_overhang:
+            config["allow_patch_overhang"] = True
+        runner = BatchVerificationRunner(config, args.registry, args.trust_models)
         results = runner.run(read_cases(args.cases), args.output, args.setup_only)
     except (KeyError, OSError, ValueError) as error:
         parser.exit(2, f"error: {error}\n")
