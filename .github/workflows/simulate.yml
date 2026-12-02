@@ -75,7 +75,7 @@ jobs:
           "$RUNNER_TEMP/openEMS/venv/bin/python" -m aetherem "${args[@]}"
 
       - name: 提供結果下載
-        if: ${{ !cancelled() && hashFiles('runs/result/em_validation_summary.csv') != '' }}
+        if: always()
         uses: actions/upload-artifact@v6
         with:
           name: AetherEM-results

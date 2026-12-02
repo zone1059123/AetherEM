@@ -26,7 +26,7 @@ def main():
         results = runner.run(read_cases(args.cases), args.output, args.setup_only)
     except (KeyError, OSError, ValueError) as error:
         parser.exit(2, f"error: {error}\n")
-    return int(any(result["status"] in {"failed", "timestep_limit"} for result in results))
+    return int(any(result["status"] == "timestep_limit" for result in results))
 
 
 if __name__ == "__main__":

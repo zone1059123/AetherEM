@@ -237,7 +237,7 @@ class AdvancedPostProcessor:
                             _write_vtr(path / f"{name}_{suffix}_{index:06}.vtr", mesh,
                                        vector, "E (V per m)", sample)
 
-    def process(self, result, output, estimates):
+    def process(self, result, output, estimates, target_hz=None):
         s = self.circuit(result, output)
         measured = db(s[0, 0])
         bands = match_bands(self.frequency, measured)
@@ -248,6 +248,12 @@ class AdvancedPostProcessor:
             "minimum_at_sweep_edge": resonance in (0, len(measured) - 1),
             "matched_bands": bands, "ports": [], "surrogate": {},
         }
+        if target_hz is not None:
+            i = int(np.searchsorted(self.frequency, target_hz))
+            if i >= len(measured) or self.frequency[i] != target_hz:
+                raise ValueError("target frequency is missing from the evaluated port spectrum")
+            summary["target_freq_GHz"] = target_hz / 1e9
+            summary["s11_at_target_dB"] = float(measured[i])
         plot_curves(output / "s11.png", self.frequency, measured, estimates)
         if estimates:
             write_csv(output / "s11_comparison.csv", (

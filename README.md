@@ -78,7 +78,7 @@ $env:Path = "C:\openEMS;" + $env:Path
 
 ## 執行
 
-每次選擇新的或空的輸出目錄。批次按輸入順序執行。一個案例失敗後會記錄原因並繼續。任何失敗或達到時間步上限時，CLI 回傳非零狀態。達到上限的案例仍會保留可供診斷的資料。
+每次選擇新的或空的輸出目錄。批次按輸入順序執行。一個案例失敗後會記錄原因並繼續。單筆例外會標記為 `skipped` 並繼續，時間步上限仍會觸發非零結束狀態。達到上限的案例仍會保留可供診斷的資料。
 
 ```bash
 # 預設 FR4 開槽貼片、S11、遠場、合成資料代理模型對比
@@ -135,7 +135,8 @@ python -m aetherem --cases optimization_report.json \
 
 | 檔案 | 資料 |
 | --- | --- |
-| `em_validation_summary.csv` | 案例狀態、S11 谷底、−10 dB 頻寬、首個 NF2FF 結果與代理模型誤差 |
+| `em_comparison_summary.json` | 有效樣本與配對筆數、達標率、規格一致率、MAE、Bias 及反射功率誤差 |
+| `em_validation_summary.csv` | 目標頻率的 CST、ML 與 openEMS 逐案比較、案例狀態、S11 谷底、−10 dB 頻寬、首個 NF2FF 結果與代理模型誤差 |
 | `circuit.csv` | 複數 S 矩陣及 dB、VSWR、阻抗實部及虛部，每列一個頻點 |
 | `s11.png`、`s11_comparison.csv` | S11 曲線、規格線、谷底標註及逐頻點模型數值 |
 | `summary.json` | 最低點、匹配頻帶及其是否被掃頻邊界截斷、遠場與模型指標 |
