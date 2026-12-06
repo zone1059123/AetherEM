@@ -1,0 +1,172 @@
+{
+  "cases": [
+    {
+      "case_id": 10,
+      "blind_id": 1,
+      "method": "INIT",
+      "target_freq_GHz": 2.389,
+      "lp_mm": 28.0,
+      "oracle_lp_mm": 29.3,
+      "geometry": {
+        "width_substrate_mm": 44.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 9.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 2.0,
+        "length_slot_mm": 8.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 40.0,
+        "patch_length_mm": 28.0
+      },
+      "ml_s11_dB": -1.88
+    },
+    {
+      "case_id": 11,
+      "blind_id": 1,
+      "method": "A_Fixed_29.3mm",
+      "target_freq_GHz": 2.389,
+      "lp_mm": 29.3,
+      "oracle_lp_mm": 29.3,
+      "geometry": {
+        "width_substrate_mm": 44.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 9.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 2.0,
+        "length_slot_mm": 8.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 40.0,
+        "patch_length_mm": 29.3
+      },
+      "ml_s11_dB": -14.86
+    },
+    {
+      "case_id": 12,
+      "blind_id": 1,
+      "method": "B_Physics_Formula",
+      "target_freq_GHz": 2.389,
+      "lp_mm": 29.3,
+      "oracle_lp_mm": 29.3,
+      "geometry": {
+        "width_substrate_mm": 44.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 9.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 2.0,
+        "length_slot_mm": 8.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 40.0,
+        "patch_length_mm": 29.3
+      },
+      "ml_s11_dB": -14.86
+    },
+    {
+      "case_id": 13,
+      "blind_id": 1,
+      "method": "C_NeuroSymbolic_3x3",
+      "target_freq_GHz": 2.389,
+      "lp_mm": 29.3,
+      "oracle_lp_mm": 29.3,
+      "geometry": {
+        "width_substrate_mm": 44.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 9.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 2.0,
+        "length_slot_mm": 8.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 40.0,
+        "patch_length_mm": 29.3
+      },
+      "ml_s11_dB": -14.86
+    },
+    {
+      "case_id": 20,
+      "blind_id": 2,
+      "method": "INIT",
+      "target_freq_GHz": 2.377,
+      "lp_mm": 28.0,
+      "oracle_lp_mm": 29.3,
+      "geometry": {
+        "width_substrate_mm": 41.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 3.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 1.0,
+        "length_slot_mm": 7.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 38.0,
+        "patch_length_mm": 28.0
+      },
+      "ml_s11_dB": -2.18
+    },
+    {
+      "case_id": 21,
+      "blind_id": 2,
+      "method": "A_Fixed_29.3mm",
+      "target_freq_GHz": 2.377,
+      "lp_mm": 29.3,
+      "oracle_lp_mm": 29.3,
+      "geometry": {
+        "width_substrate_mm": 41.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 3.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 1.0,
+        "length_slot_mm": 7.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 38.0,
+        "patch_length_mm": 29.3
+      },
+      "ml_s11_dB": -14.91
+    },
+    {
+      "case_id": 22,
+      "blind_id": 2,
+      "method": "B_Physics_Formula",
+      "target_freq_GHz": 2.377,
+      "lp_mm": 29.3,
+      "oracle_lp_mm": 29.3,
+      "geometry": {
+        "width_substrate_mm": 41.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 3.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 1.0,
+        "length_slot_mm": 7.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 38.0,
+        "patch_length_mm": 29.3
+      },
+      "ml_s11_dB": -14.91
+    },
+    {
+      "case_id": 23,
+      "blind_id": 2,
+      "method": "C_NeuroSymbolic_3x3",
+      "target_freq_GHz": 2.377,
+      "lp_mm": 29.3,
+      "oracle_lp_mm": 29.3,
+      "geometry": {
+        "width_substrate_mm": 41.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 3.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 1.0,
+        "length_slot_mm": 7.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 38.0,
+        "patch_length_mm": 29.3
+      },
+      "ml_s11_dB": -14.91
+    }
+  ]
+}
