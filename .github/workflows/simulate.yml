@@ -16,6 +16,10 @@ on:
         description: '依原尺寸模擬置中貼片兩側懸出基板的銅箔'
         type: boolean
         default: false
+      cases_file:
+        description: '選填：已上傳到此分支的 JSON 檔案路徑（與貼上 JSON 二選一）'
+        type: string
+        required: false
       cases_json:
         description: '選填：貼上最佳化報告 JSON，留白使用範例尺寸'
         type: string
@@ -35,10 +39,23 @@ jobs:
 
       - name: 檢查輸入資料
         env:
+          CASES_FILE: ${{ inputs.cases_file }}
           CASES_JSON: ${{ inputs.cases_json }}
         run: |
-          if [[ -n "$CASES_JSON" ]]; then
+          if [[ -n "$CASES_FILE" && -n "$CASES_JSON" ]]; then
+            echo "請選擇檔案路徑或貼上 JSON，只填一欄。" >&2
+            exit 2
+          fi
+          if [[ -n "$CASES_FILE" ]]; then
+            if [[ "$CASES_FILE" != *.json || "$CASES_FILE" == /* ]]; then
+              echo "請填寫儲存庫內 JSON 檔案的相對路徑。" >&2
+              exit 2
+            fi
+            git cat-file blob "HEAD:$CASES_FILE" > "$RUNNER_TEMP/cases.json"
+          elif [[ -n "$CASES_JSON" ]]; then
             printf '%s' "$CASES_JSON" > "$RUNNER_TEMP/cases.json"
+          fi
+          if [[ -f "$RUNNER_TEMP/cases.json" ]]; then
             python3 -m json.tool "$RUNNER_TEMP/cases.json" > /dev/null
           fi
 
