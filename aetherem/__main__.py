@@ -17,9 +17,13 @@ def main():
                         help="allow deserialization of locally trusted model files")
     parser.add_argument("--output", type=Path, required=True, help="new or empty run directory")
     parser.add_argument("--setup-only", action="store_true", help="exercise native solver initialization")
+    parser.add_argument("--no-far-field", action="store_true",
+                        help="skip the second FDTD pass for NF2FF")
     args = parser.parse_args()
     try:
         config = load_config(args.config)
+        if args.no_far_field:
+            config.setdefault("postprocess", {})["far_field"] = False
         if args.allow_patch_overhang:
             config["allow_patch_overhang"] = True
         runner = BatchVerificationRunner(config, args.registry, args.trust_models)

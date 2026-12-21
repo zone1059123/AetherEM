@@ -156,3 +156,22 @@ postprocess:
     time: false
     time_export_stride: 20
 ```
+
+### Blind #01 單因子驗證
+
+在 GitHub Actions 選擇 `default`，將 `cases_file` 設為 `cases_blind01.json`，留空 `cases_json`。此檔只含 Case 1001（Lp 29.3 mm）。固定損耗正切 0.02、導電率 58000000 S/m。介電常數與損耗正切留白時沿用原材料。
+
+| 組別 | epsilon_r | metal_model | copper_thickness_mm | mesh_ratio |
+|---|---:|---|---:|---:|
+| P0（可沿用相同設定的舊結果） | 4.4 | 2d_sheet | 0 | 1 |
+| P1 | 4.3 | 2d_sheet | 0 | 1 |
+| P2 | 4.4 | 3d_solid | 0.035 | 1 |
+| P3 | 4.4 | 2d_sheet | 0 | 1.25 |
+
+本機可用欄位大寫加上 `EM_` 前綴覆蓋參數。例如
+
+```bash
+EM_EPSILON_R=4.3 python -m aetherem --config examples/default.yaml --cases cases_blind01.json --output runs/blind-p1
+```
+
+薄片幾何厚度為零，損耗沿用 patch_height_mm。只比較 S 參數時可選 default_sparams（本機加 --no-far-field），省去第二次遠場求解。3D 作業時限為 360 分鐘。實體銅由接地面向下、貼片向上延伸，步數上限至少 100 萬，耗時可能超過 Actions 時限。請先檢查收斂與網格，實體銅的網格未解析集膚深度，損耗差異僅供探索。mesh_ratio 會縮小空氣、基板與邊緣的目標網格間距。實際設定見 mesh.json。分別比較 resonance_mhz、s11_min_db 和固定 2.389 GHz 的 openEMS_s11_dB。

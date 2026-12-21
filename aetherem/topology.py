@@ -84,12 +84,31 @@ class PlanarTopology(BaseAntennaTopology):
         return ([-self.width / 2, -self.length / 2, 0],
                 [self.width / 2, self.length / 2, self.height])
 
+    foil_mm = 0.0
+    sigma = COPPER_SIGMA
+
+    def configure_copper(self, model, thickness, sigma):
+        if not np.isfinite(sigma) or sigma <= 0:
+            raise ValueError("EM_COPPER_SIGMA must be finite and positive")
+        if not np.isfinite(thickness) or not (
+                (model == "2d_sheet" and thickness == 0)
+                or (model == "3d_solid" and thickness > 0)):
+            raise ValueError("Use 2d_sheet with zero thickness or 3d_solid with positive thickness")
+        self.foil_mm = thickness
+        self.sigma = sigma
+
     def build_geometry(self, CSX, mesh_hints):
         lo, hi = self.board_bounds()
         CSX.AddMaterial("substrate", epsilon=self.epsilon_r, kappa=self.kappa).AddBox(
             lo, hi, priority=1)
+        if self.foil_mm:
+            copper = CSX.AddMaterial("copper", kappa=self.sigma)
+            copper.AddBox([*lo[:2], -self.foil_mm], [*hi[:2], 0], priority=10)
+            for polygon in self.polygons:
+                copper.AddLinPoly(polygon.T, "z", self.height, self.foil_mm, priority=10)
+            return
         copper = CSX.AddConductingSheet(
-            "copper", conductivity=COPPER_SIGMA, thickness=self.thickness * 1e-3)
+            "copper", conductivity=self.sigma, thickness=self.thickness * 1e-3)
         copper.AddBox(lo, [*hi[:2], 0], priority=10)
         for polygon in self.polygons:
             copper.AddPolygon(polygon.T, "z", self.height, priority=10)
@@ -109,6 +128,8 @@ class PlanarTopology(BaseAntennaTopology):
             for point in port.bounds(self.height):
                 for axis, value in enumerate(point):
                     coordinates[axis].append(value)
+        if self.foil_mm:
+            coordinates[2].extend([-self.foil_mm, self.height + self.foil_mm])
         return coordinates
 
 

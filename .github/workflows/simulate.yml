@@ -9,6 +9,7 @@ on:
         options:
           - smoke
           - default
+          - default_sparams
           - mimo
         default: smoke
         required: true
@@ -24,6 +25,29 @@ on:
         description: '選填：貼上最佳化報告 JSON，留白使用範例尺寸'
         type: string
         required: false
+      epsilon_r:
+        description: "相對介電常數（留白沿用材料，FR4 為 4.4）"
+        type: string
+      tan_delta:
+        description: "損耗正切（留白沿用材料，FR4 為 0.02）"
+        type: string
+      copper_sigma:
+        description: "銅導電率 (S/m)"
+        type: string
+        default: '58000000'
+      copper_thickness_mm:
+        description: "幾何銅厚 mm（薄片填 0，實體例如 0.035）"
+        type: string
+        default: '0.0'
+      metal_model:
+        description: "金屬模型"
+        type: choice
+        options: [2d_sheet, 3d_solid]
+        default: '2d_sheet'
+      mesh_ratio:
+        description: "網格加密倍率（例如 1.25）"
+        type: string
+        default: '1.0'
 
 permissions:
   contents: read
@@ -31,7 +55,7 @@ permissions:
 jobs:
   simulate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: ${{ inputs.metal_model == '3d_solid' && 360 || 240 }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -75,13 +99,24 @@ jobs:
       - name: 執行全波模擬
         env:
           ALLOW_OVERHANG: ${{ inputs.allow_patch_overhang }}
+          EM_EPSILON_R: ${{ inputs.epsilon_r }}
+          EM_TAN_DELTA: ${{ inputs.tan_delta }}
+          EM_COPPER_SIGMA: ${{ inputs.copper_sigma }}
+          EM_COPPER_THICKNESS_MM: ${{ inputs.copper_thickness_mm }}
+          EM_METAL_MODEL: ${{ inputs.metal_model }}
+          EM_MESH_RATIO: ${{ inputs.mesh_ratio }}
           PRESET: ${{ inputs.preset }}
         run: |
+          skip_far_field=false
           case "$PRESET" in
             smoke|default|mimo) ;;
+            default_sparams) PRESET=default; skip_far_field=true ;;
             *) exit 2 ;;
           esac
           args=(--config "examples/$PRESET.yaml" --output runs/result)
+          if [[ "$skip_far_field" == true ]]; then
+            args+=(--no-far-field)
+          fi
           if [[ "$ALLOW_OVERHANG" == true ]]; then
             args+=(--allow-patch-overhang)
           fi

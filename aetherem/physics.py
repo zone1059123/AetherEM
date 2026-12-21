@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 from scipy.constants import c, epsilon_0
 
-from .topology import create_topology
+from .topology import COPPER_SIGMA, create_topology
 
 
 def resonance_indices(frequencies, reflection, bands):
@@ -122,6 +122,14 @@ class RigorousPhysicsEngine:
         self.center = (low + high) / 2
         material = config.get("material", "FR4")
         self.material = MATERIALS[material] if isinstance(material, str) else Material(**material)
+        def parameter(name, default):
+            return float(os.getenv(name, "").strip() or default)
+
+        self.material = Material(parameter("EM_EPSILON_R", self.material.epsilon_r),
+                                 parameter("EM_TAN_DELTA", self.material.loss_tangent))
+        self.mesh_ratio = parameter("EM_MESH_RATIO", 1)
+        if not np.isfinite(self.mesh_ratio) or self.mesh_ratio <= 0:
+            raise ValueError("EM_MESH_RATIO must be finite and positive")
         if not (np.isfinite(self.material.epsilon_r) and self.material.epsilon_r >= 1
                 and np.isfinite(self.material.loss_tangent) and self.material.loss_tangent >= 0):
             raise ValueError("material requires epsilon_r >= 1 and nonnegative loss_tangent")
@@ -131,7 +139,14 @@ class RigorousPhysicsEngine:
             geometry = {**geometry, "allow_patch_overhang": True}
         self.topology = create_topology(config["topology"], geometry,
                                         self.kappa, self.material.epsilon_r)
+        self.topology.configure_copper(
+            (os.getenv("EM_METAL_MODEL", "").strip() or "2d_sheet").lower(),
+            parameter("EM_COPPER_THICKNESS_MM", 0),
+            parameter("EM_COPPER_SIGMA", COPPER_SIGMA))
         self.steps = int(self.settings.get("max_timesteps", 150000))
+        # Thin solid foil reduces the stable timestep by about 20x for Blind01.
+        if self.topology.foil_mm and self.steps > 0:
+            self.steps = max(self.steps, 1_000_000)
         self.end_criteria = float(self.settings.get("end_criteria", 1e-5))
         self.threads = int(self.settings.get("threads", min(os.cpu_count() or 1, 4)))
         if self.steps < 1 or not 0 < self.end_criteria < 1 or self.threads < 1:
@@ -152,7 +167,8 @@ class RigorousPhysicsEngine:
         axes = [
             _axis_mesh([lo[i], hi[i], *critical], min([lo[i], *critical]) - margin,
                        max([hi[i], *critical]) + margin,
-                       c * 1e3 / (high * 12), guided_mm / 15, edge, (lo[i], hi[i]), slab=(i == 2))
+                       c * 1e3 / (high * 12 * self.mesh_ratio), guided_mm / (15 * self.mesh_ratio),
+                       edge / self.mesh_ratio, (lo[i], hi[i]), slab=(i == 2))
             for i, critical in enumerate(self.topology.get_critical_edges())
         ]
         cell_count = prod(len(axis) - 1 for axis in axes)
@@ -231,6 +247,14 @@ class RigorousPhysicsEngine:
         output.mkdir(parents=True, exist_ok=True)
         axes = self.mesh()
         mesh_summary = {
+            "epsilon_r": self.material.epsilon_r,
+            "tan_delta": self.material.loss_tangent,
+            "copper_sigma": self.topology.sigma,
+            "metal_model": "3d_solid" if self.topology.foil_mm else "2d_sheet",
+            "copper_thickness_mm": self.topology.foil_mm,
+            "sheet_thickness_mm": None if self.topology.foil_mm else self.topology.thickness,
+            "mesh_ratio": self.mesh_ratio,
+            "max_timesteps": self.steps,
             "cells_xyz": [len(axis) - 1 for axis in axes],
             "max_adjacent_ratio_xyz": [_ratio(axis) for axis in axes],
             "dielectric_conductivity_s_m": self.kappa,
