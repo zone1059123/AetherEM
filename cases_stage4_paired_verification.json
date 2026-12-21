@@ -1,0 +1,61 @@
+{
+  "cases": [
+    {
+      "case_id": 1001,
+      "pair_group": "Blind01_SameAntenna_2.389GHz",
+      "stage_label": "Uncompensated_CST_Baseline",
+      "target_freq_GHz": 2.389,
+      "lp_mm": 29.3,
+      "geometry": {
+        "width_substrate_mm": 44.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 3.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 2.0,
+        "length_slot_mm": 8.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 40.0,
+        "patch_length_mm": 29.3
+      }
+    },
+    {
+      "case_id": 1002,
+      "pair_group": "Blind01_SameAntenna_2.389GHz",
+      "stage_label": "v3_Calibrated_Step1",
+      "target_freq_GHz": 2.389,
+      "lp_mm": 29.0,
+      "geometry": {
+        "width_substrate_mm": 44.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 3.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 2.0,
+        "length_slot_mm": 8.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 40.0,
+        "patch_length_mm": 29.0
+      }
+    },
+    {
+      "case_id": 1003,
+      "pair_group": "Blind01_SameAntenna_2.389GHz",
+      "stage_label": "v3_Calibrated_Step2_Target",
+      "target_freq_GHz": 2.389,
+      "lp_mm": 28.7,
+      "geometry": {
+        "width_substrate_mm": 44.0,
+        "width_imp_line_mm": 3.0,
+        "length_imp_line_mm": 3.0,
+        "substrate_height_mm": 1.6,
+        "patch_height_mm": 0.035,
+        "width_slot_mm": 2.0,
+        "length_slot_mm": 8.0,
+        "patch_width_mm": 42.0,
+        "substrate_length_mm": 40.0,
+        "patch_length_mm": 28.7
+      }
+    }
+  ]
+}
