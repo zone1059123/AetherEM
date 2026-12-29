@@ -10,6 +10,8 @@ on:
           - smoke
           - default
           - default_sparams
+          - p4
+          - p5
           - mimo
         default: smoke
         required: true
@@ -26,7 +28,7 @@ on:
         type: string
         required: false
       epsilon_r:
-        description: "相對介電常數（留白沿用材料，FR4 為 4.4）"
+        description: "相對介電常數（留白時 p4/p5 為 4.3，其餘沿用材料）"
         type: string
       tan_delta:
         description: "損耗正切（留白沿用材料，FR4 為 0.02）"
@@ -107,13 +109,20 @@ jobs:
           EM_MESH_RATIO: ${{ inputs.mesh_ratio }}
           PRESET: ${{ inputs.preset }}
         run: |
+          profile="$PRESET"
           skip_far_field=false
           case "$PRESET" in
             smoke|default|mimo) ;;
-            default_sparams) PRESET=default; skip_far_field=true ;;
+            default_sparams|p4|p5) PRESET=default; skip_far_field=true ;;
             *) exit 2 ;;
           esac
           args=(--config "examples/$PRESET.yaml" --output runs/result)
+          if [[ "$profile" == p4 || "$profile" == p5 ]]; then
+            args+=(--patch-profile "$profile")
+            if [[ ! -f "$RUNNER_TEMP/cases.json" ]]; then
+              args+=(--cases cases_blind23.json)
+            fi
+          fi
           if [[ "$skip_far_field" == true ]]; then
             args+=(--no-far-field)
           fi

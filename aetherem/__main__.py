@@ -19,9 +19,15 @@ def main():
     parser.add_argument("--setup-only", action="store_true", help="exercise native solver initialization")
     parser.add_argument("--no-far-field", action="store_true",
                         help="skip the second FDTD pass for NF2FF")
+    parser.add_argument("--patch-profile", choices=("p4", "p5"),
+                        help="PEC patch with original (p4) or board-edge (p5) feed")
     args = parser.parse_args()
     try:
         config = load_config(args.config)
+        if args.patch_profile:
+            config["patch_profile"] = args.patch_profile
+            # The demo surrogate assumes the original copper topology.
+            config["surrogate"] = {}
         if args.no_far_field:
             config.setdefault("postprocess", {})["far_field"] = False
         if args.allow_patch_overhang:

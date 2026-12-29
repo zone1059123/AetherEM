@@ -125,7 +125,12 @@ class RigorousPhysicsEngine:
         def parameter(name, default):
             return float(os.getenv(name, "").strip() or default)
 
-        self.material = Material(parameter("EM_EPSILON_R", self.material.epsilon_r),
+        self.profile = config.get("patch_profile")
+        if self.profile is not None and (
+                self.profile not in ("p4", "p5") or config["topology"] != "slotted_patch"):
+            raise ValueError("p4 and p5 require slotted_patch")
+        default_er = 4.3 if self.profile else self.material.epsilon_r
+        self.material = Material(parameter("EM_EPSILON_R", default_er),
                                  parameter("EM_TAN_DELTA", self.material.loss_tangent))
         self.mesh_ratio = parameter("EM_MESH_RATIO", 1)
         if not np.isfinite(self.mesh_ratio) or self.mesh_ratio <= 0:
@@ -135,6 +140,8 @@ class RigorousPhysicsEngine:
             raise ValueError("material requires epsilon_r >= 1 and nonnegative loss_tangent")
         self.kappa = self.material.conductivity(self.center)
         geometry = config["geometry"]
+        if self.profile:
+            geometry = {**geometry, "pec_patch": True, "edge_feed": self.profile == "p5"}
         if config.get("allow_patch_overhang") is True and config["topology"] == "slotted_patch":
             geometry = {**geometry, "allow_patch_overhang": True}
         self.topology = create_topology(config["topology"], geometry,
@@ -143,6 +150,8 @@ class RigorousPhysicsEngine:
             (os.getenv("EM_METAL_MODEL", "").strip() or "2d_sheet").lower(),
             parameter("EM_COPPER_THICKNESS_MM", 0),
             parameter("EM_COPPER_SIGMA", COPPER_SIGMA))
+        if self.profile and self.topology.foil_mm:
+            raise ValueError("p4 and p5 require 2d_sheet with zero geometric thickness")
         self.steps = int(self.settings.get("max_timesteps", 150000))
         # Thin solid foil reduces the stable timestep by about 20x for Blind01.
         if self.topology.foil_mm and self.steps > 0:
@@ -260,6 +269,13 @@ class RigorousPhysicsEngine:
             "dielectric_conductivity_s_m": self.kappa,
             "conductivity_reference_hz": self.center,
         }
+        if self.config["topology"] == "slotted_patch":
+            mesh_summary.update(
+                patch_profile=self.profile or "original",
+                patch_material="PEC" if self.topology.pec_patch else "copper",
+                ground_material="copper",
+                feed_length_mm=self.topology.feed_length,
+                port_y_mm=self.topology.ports[0].y)
         (output / "mesh.json").write_text(json.dumps(mesh_summary, indent=2), encoding="utf-8")
         runs = []
         for active in range(1, len(self.topology.ports) + 1):

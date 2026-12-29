@@ -175,3 +175,26 @@ EM_EPSILON_R=4.3 python -m aetherem --config examples/default.yaml --cases cases
 ```
 
 薄片幾何厚度為零，損耗沿用 patch_height_mm。只比較 S 參數時可選 default_sparams（本機加 --no-far-field），省去第二次遠場求解。3D 作業時限為 360 分鐘。實體銅由接地面向下、貼片向上延伸，步數上限至少 100 萬，耗時可能超過 Actions 時限。請先檢查收斂與網格，實體銅的網格未解析集膚深度，損耗差異僅供探索。mesh_ratio 會縮小空氣、基板與邊緣的目標網格間距。實際設定見 mesh.json。分別比較 resonance_mhz、s11_min_db 和固定 2.389 GHz 的 openEMS_s11_dB。
+
+### Blind 23（Case 2005）為什麼增加 P4、P5？
+
+原模型把 `length_imp_line_mm` 解讀為從凹槽內端往下量的饋線長度。Case 2005 的基板下緣在 y = −20 mm，凹槽內端在 −6.65 mm。長 3 mm 的饋線從 −9.65 mm 開始，距板邊仍有 10.35 mm。為了檢查材料與饋入方式對 CST 頻差的影響，新增兩個可選模型。保留原預設，避免改變 Stage 6 的訓練與驗收條件。
+
+| 模型 | εr | 貼片與饋線 | 饋線長度 | 端口 y | S11 最低點 | 相對 2383 MHz |
+|---|---:|---|---:|---:|---:|---:|
+| P0 | 4.4 | 銅薄片 | 3 mm | −9.65 mm | 2341.4 MHz | −41.6 MHz |
+| P1 | 4.3 | 銅薄片 | 3 mm | −9.65 mm | 2367.4 MHz | −15.6 MHz |
+| P4 | 4.3 | PEC | 3 mm | −9.65 mm | 2367.6 MHz | −15.4 MHz |
+| P5 | 4.3 | PEC | 13.35 mm | −20 mm | 2377.3 MHz | −5.7 MHz |
+
+四組都保留銅接地面、損耗正切 0.02 和 50 Ω 集總埠。P4 只改上層導體，最低點移動 +0.2 MHz。P5 依各案例的基板與凹槽位置推算饋線全長，取代輸入的饋線長度。端口跟著移到板邊，網格也重新生成，所以 +9.7 MHz 包含這些變化。原始 CST 饋入方式尚待工程檔確認。單一案例無法解釋整批平均頻差，也無法據此判定求解器誤差。
+
+**重現方式**　GitHub Actions 選 `p4` 或 `p5`，其餘留預設即可執行 [Case 2005](cases_blind23.json) 的 S 參數模擬。也可以指定其他 slotted_patch 案例。兩者都使用 `2d_sheet` 銅接地面及零幾何銅厚。εr 留白採 4.3，明填會覆蓋。實際材料、饋線長度與端口位置記錄在 `mesh.json`。
+
+```bash
+python -m aetherem --patch-profile p4 --cases cases_blind23.json --no-far-field --output runs/p4
+python -m aetherem --patch-profile p5 --cases cases_blind23.json --no-far-field --output runs/p5
+python scripts/patch_minimum.py runs/p4/case_0001 runs/p5/case_0001
+```
+
+上表沿用 1.5–3.5 GHz 激發。一般摘要以 5 MHz 間距加目標頻點取樣。上表另對原始時域訊號在 1.8–2.8 GHz 每 0.1 MHz 計算 S11，避免把 P1、P4 落在相鄰取樣點解讀為相差 5 MHz。取樣間距不代表物理精度。

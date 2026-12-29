@@ -84,6 +84,7 @@ class PlanarTopology(BaseAntennaTopology):
         return ([-self.width / 2, -self.length / 2, 0],
                 [self.width / 2, self.length / 2, self.height])
 
+    pec_patch = False
     foil_mm = 0.0
     sigma = COPPER_SIGMA
 
@@ -108,10 +109,13 @@ class PlanarTopology(BaseAntennaTopology):
                 copper.AddLinPoly(polygon.T, "z", self.height, self.foil_mm, priority=10)
             return
         copper = CSX.AddConductingSheet(
-            "copper", conductivity=self.sigma, thickness=self.thickness * 1e-3)
+            "ground" if self.pec_patch else "copper",
+            conductivity=self.sigma, thickness=self.thickness * 1e-3)
         copper.AddBox(lo, [*hi[:2], 0], priority=10)
+        # P4 isolates the top conductor change. Keep ground loss identical to P1.
+        top = CSX.AddMetal("PEC_patch_and_feed") if self.pec_patch else copper
         for polygon in self.polygons:
-            copper.AddPolygon(polygon.T, "z", self.height, priority=10)
+            top.AddPolygon(polygon.T, "z", self.height, priority=10)
 
     def setup_ports(self, FDTD, CSX):
         return [
@@ -145,7 +149,11 @@ class SlottedPatchTopology(PlanarTopology):
          feed_width, feed_length, slot_width, slot_length) = values
         patch_start = -length / 2
         inset_end = patch_start + slot_length
-        feed_start = inset_end - feed_length
+        self.pec_patch = config.get("pec_patch", False)
+        # Case 2005 originally starts inside the inset. P5 tests an edge launch
+        # while keeping the patch and inset fixed. The port follows the feed.
+        feed_start = -self.length / 2 if config.get("edge_feed") else inset_end - feed_length
+        self.feed_length = inset_end - feed_start
         half_feed = feed_width / 2
         slot_outer = half_feed + slot_width
         # A short feed may terminate inside the inset. Its far end still
